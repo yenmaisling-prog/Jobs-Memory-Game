@@ -108,7 +108,7 @@
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         .matched { visibility: hidden; }
 
-        /* Victory Overlay */
+        /* Victory Overlay & Confetti */
         #victory-screen {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(255, 249, 230, 0.95); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100;
@@ -120,6 +120,13 @@
         .btn-again { background: var(--js-pink); color: white; box-shadow: 0 5px 0 #fb8da0; }
         .btn-home { background: var(--js-blue); color: white; box-shadow: 0 5px 0 #3d8ba3; }
         
+        .confetti {
+            position: absolute; width: 10px; height: 10px; top: -10px; z-index: 101;
+            animation: fall 3s linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
         .bottom-controls { height: 6vh; display: flex; align-items: center; }
         #reset-btn { padding: 8px 35px; background: var(--js-pink); color: white; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 2vh; }
     </style>
@@ -172,6 +179,7 @@
     </div>
 
     <script>
+        // CRITICAL: Ensure these strings match your filenames (all lowercase is best)
         const jobsList = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
         let numPlayers = 0, timerMode = null, timeLeft = 0, timerInterval, gameActive = false, scores = [0,0,0,0], flippedCards = [], currentPlayer = 0;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
@@ -281,7 +289,8 @@
             gameItems.forEach((item) => {
                 const card = document.createElement('div');
                 card.className = 'card'; card.dataset.name = item;
-                card.innerHTML = `<div class="card-inner"><div class="card-face card-back"></div><div class="card-face card-front"><img src="Jobs Images/${item}.png" alt=""></div></div>`;
+                // FIX: Changed "Jobs Images/${item}.png" to just "${item}.png" for flat folder
+                card.innerHTML = `<div class="card-inner"><div class="card-face card-back"></div><div class="card-face card-front"><img src="${item}.png" alt=""></div></div>`;
                 card.addEventListener('click', onCardClick);
                 grid.appendChild(card);
             });
