@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Junior Sunshine 6 - Jobs (Mobile Optimized)</title>
+    <title>Junior Sunshine 6 - Jobs (App Fix Edition)</title>
     <style>
         :root {
             --js-green: #76C893;
@@ -11,276 +11,154 @@
             --js-pink: #FFB3C1;
             --js-orange: #FFB347;
             --js-light-yellow: #FFF9E6;
-            --js-red: #e63946;
         }
 
         body { 
-            font-family: "Helvetica Neue", Arial, sans-serif; 
+            font-family: sans-serif; 
             background-color: var(--js-light-yellow); 
             display: flex; flex-direction: column; align-items: center; 
             margin: 0; height: 100vh; width: 100vw; overflow: hidden;
-            /* Prevents blue highlight on tap for mobile */
             -webkit-tap-highlight-color: transparent;
+            touch-action: none; /* Prevents the whole page from scrolling/bouncing */
         }
 
-        header {
-            width: 100%; background-color: white;
-            display: flex; justify-content: center; align-items: center;
-            height: 12vh; border-bottom: 4px solid var(--js-green);
-        }
-        .header-img { height: 90%; max-width: 95%; object-fit: contain; }
+        header { width: 100%; background: white; height: 10vh; border-bottom: 3px solid var(--js-green); display: flex; justify-content: center; }
+        .header-img { height: 80%; margin-top: 5px; }
 
         #setup-screen {
-            position: absolute; top: 12vh; z-index: 10;
-            background: var(--js-light-yellow); width: 100%; height: 88vh;
+            position: absolute; top: 10vh; z-index: 100;
+            background: var(--js-light-yellow); width: 100%; height: 90vh;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-
-        .title-bubble {
-            background: white; padding: 10px 30px; border-radius: 50px;
-            border: 3px dashed var(--js-pink); margin-bottom: 2vh; text-align: center;
-        }
-
-        .selection-group { display: flex; flex-direction: column; align-items: center; gap: 15px; }
-        .selection-box { display: flex; gap: 10px; }
-        
-        .select-btn {
-            width: 80px; height: 80px; font-size: 40px; font-weight: bold;
-            background: white; border-radius: 20px; cursor: pointer; transition: 0.2s;
-            display: flex; align-items: center; justify-content: center; border: 4px solid #DDD;
-            touch-action: manipulation;
-        }
-        .select-btn.active { border-color: var(--js-pink); background-color: #fff0f3; transform: scale(1.05); }
-        
-        .timer-option-btn {
-            padding: 10px 20px; font-size: 2vh; font-weight: bold;
-            background: white; border: 3px solid #DDD; border-radius: 50px;
-            cursor: pointer; min-width: 150px; touch-action: manipulation;
-        }
-        .timer-option-btn.active { background-color: var(--js-pink); color: white; border-color: white; }
-
-        #start-game-btn {
-            margin-top: 20px; padding: 12px 40px; font-size: 2.5vh; font-weight: bold;
-            background: var(--js-green); color: white; border: none; border-radius: 50px;
-            cursor: pointer; box-shadow: 0 4px 0 #58a673; display: none;
-        }
-
-        .nav-container {
-            display: flex; justify-content: space-between; align-items: center;
-            width: 96vw; height: 7vh; margin-top: 0.5vh;
-        }
-        #timer-display {
-            font-size: 3vh; font-weight: bold; color: #555;
-            background: white; padding: 5px 15px; border-radius: 20px;
-            border: 2px solid #ddd; min-width: 80px; text-align: center; visibility: hidden;
         }
 
         .grid { 
             display: grid; 
             grid-template-columns: repeat(5, 18vw); 
             grid-template-rows: repeat(6, 11vh); 
-            gap: 5px; margin: 5px;
-            touch-action: manipulation; /* Fixes mobile delay */
+            gap: 4px; margin-top: 10px;
+            touch-action: manipulation;
         }
 
-        .card { width: 100%; height: 100%; perspective: 1000px; cursor: pointer; }
-        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
+        .card { width: 100%; height: 100%; perspective: 1000px; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.3s; transform-style: preserve-3d; }
         .card.flipped .card-inner { transform: rotateY(180deg); }
-        .card-face { 
-            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
-            border-radius: 6px; display: flex; align-items: center; justify-content: center; 
-            border: 1px solid #FFF; 
-        }
-        .card-back { background-color: var(--js-green); }
-        .card-front { background-color: white; transform: rotateY(180deg); }
-        .card-front img { max-width: 90%; max-height: 90%; object-fit: contain; }
-        .matched { opacity: 0.3; visibility: visible; pointer-events: none; }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 5px; }
+        .card-back { background-color: var(--js-green); border: 1px solid white; }
+        .card-front { background-color: white; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
+        .card-front img { max-width: 90%; max-height: 90%; }
+        
+        .matched { opacity: 0.2; pointer-events: none; }
 
+        .nav-container { display: flex; justify-content: space-around; width: 100%; padding: 10px 0; background: white; }
+        
         #victory-screen {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(255, 249, 230, 0.98); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100;
+            background: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200;
         }
-        .win-text { font-size: 4vh; color: var(--js-orange); text-align: center; font-weight: bold; }
-
-        .bottom-controls { height: 8vh; display: flex; align-items: center; gap: 10px; }
-        #reset-btn, #mute-btn { 
-            padding: 8px 20px; border: none; border-radius: 30px; cursor: pointer; 
-            font-weight: bold; font-size: 1.8vh; color: white;
-        }
-        #reset-btn { background: var(--js-pink); }
-        #mute-btn { background: var(--js-blue); }
-
-        .confetti { position: absolute; width: 8px; height: 8px; animation: fall 3s linear forwards; }
-        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
     </style>
 </head>
 <body>
 
     <div id="victory-screen">
-        <div style="font-size: 80px;">🏆</div>
-        <div id="winner-announcement" class="win-text"></div>
-        <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button style="padding: 10px 25px; border-radius: 20px; background: var(--js-pink); color: white; border: none;" onclick="hideVictory(false)">Again</button>
-            <button style="padding: 10px 25px; border-radius: 20px; background: var(--js-blue); color: white; border: none;" onclick="hideVictory(true)">Home</button>
-        </div>
+        <h1 id="win-msg">Winner!</h1>
+        <button onclick="location.reload()" style="padding: 15px 30px; background: var(--js-green); color: white; border: none; border-radius: 10px;">Play Again</button>
     </div>
-
-    <header><img src="header-banner.png" alt="Junior Sunshine 6" class="header-img"></header>
 
     <div id="setup-screen">
-        <div class="title-bubble"><h1>💼 Game Options 💼</h1></div>
-        <div class="selection-group">
-            <div class="selection-box">
-                <button id="p2" class="select-btn" onclick="setPlayers(2)">2</button>
-                <button id="p3" class="select-btn" onclick="setPlayers(3)">3</button>
-                <button id="p4" class="select-btn" onclick="setPlayers(4)">4</button>
-            </div>
-            <div class="selection-box">
-                <button id="t-none" class="timer-option-btn" onclick="setTimerOption('none')">No Timer</button>
-                <button id="t-5" class="timer-option-btn" onclick="setTimerOption(300)">5 Mins</button>
-            </div>
-            <button id="start-game-btn" onclick="startGame()">Start Game!</button>
+        <h2>Choose Players</h2>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="setPlayers(2)" id="btn2" style="padding: 20px; font-size: 20px;">2</button>
+            <button onclick="setPlayers(3)" id="btn3" style="padding: 20px; font-size: 20px;">3</button>
+            <button onclick="setPlayers(4)" id="btn4" style="padding: 20px; font-size: 20px;">4</button>
         </div>
+        <button id="start-btn" onclick="startGame()" style="margin-top: 20px; padding: 15px 40px; display: none; background: var(--js-pink); border: none; border-radius: 10px; font-weight: bold;">START GAME</button>
     </div>
 
+    <header><img src="header-banner.png" class="header-img"></header>
+
     <div class="nav-container">
-        <div id="scoreboard" style="display: flex; gap: 5px;"></div>
-        <div id="timer-display">5:00</div>
-        <button class="back-btn" onclick="goBack()">🏠 もどる</button>
+        <div id="score-area">Select Players</div>
+        <button onclick="toggleMute()" id="m-btn">🔊 On</button>
     </div>
 
     <div class="grid" id="gameGrid"></div>
 
-    <div class="bottom-controls">
-        <button id="mute-btn" onclick="toggleMute()">🔊 On</button>
-        <button id="reset-btn" onclick="resetGrid()">Reset</button>
-    </div>
-
     <script>
-        const jobsList = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
-        let numPlayers = 0, timerMode = null, timeLeft = 0, timerInterval, gameActive = false, scores = [0,0,0,0], flippedCards = [], currentPlayer = 0, isMuted = false;
+        const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
+        let numP = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false, isMuted = false;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
-
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
         function toggleMute() {
             isMuted = !isMuted;
-            document.getElementById('mute-btn').innerText = isMuted ? "🔇 Off" : "🔊 On";
-            if (isMuted) window.speechSynthesis.cancel();
-        }
-
-        function speak(text) {
-            if (isMuted) return;
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'en-US';
-            window.speechSynthesis.speak(utterance);
+            document.getElementById('m-btn').innerText = isMuted ? "🔇 Off" : "🔊 On";
         }
 
         function setPlayers(n) {
-            numPlayers = n;
-            document.querySelectorAll('.select-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('p' + n).classList.add('active');
-            if (timerMode !== null) document.getElementById('start-game-btn').style.display = 'block';
-        }
-
-        function setTimerOption(opt) {
-            timerMode = opt;
-            document.querySelectorAll('.timer-option-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(opt === 'none' ? 't-none' : 't-5').classList.add('active');
-            if (numPlayers > 0) document.getElementById('start-game-btn').style.display = 'block';
+            numP = n;
+            document.getElementById('start-btn').style.display = 'block';
+            document.querySelectorAll('#setup-screen button').forEach(b => b.style.background = 'white');
+            document.getElementById('btn'+n).style.background = '#FFB3C1';
         }
 
         function startGame() {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
             document.getElementById('setup-screen').style.display = 'none';
-            gameActive = true; 
-            resetGrid();
+            initBoard();
+            updateScores();
         }
 
-        function resetGrid() {
-            scores = [0,0,0,0]; currentPlayer = 0; flippedCards = [];
-            updateScoreboard(); 
-            initGame();
-            if (timerMode !== 'none') {
-                timeLeft = timerMode;
-                clearInterval(timerInterval);
-                document.getElementById('timer-display').style.visibility = 'visible';
-                timerInterval = setInterval(() => {
-                    if (timeLeft > 0) { timeLeft--; updateTimerDisplay(); }
-                    else { gameActive = false; triggerVictory("Time's Up!"); }
-                }, 1000);
-            }
-        }
-
-        function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
-            document.getElementById('timer-display').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-        }
-
-        function initGame() {
-            const grid = document.getElementById('gameGrid');
-            grid.innerHTML = '';
-            const gameItems = [...jobsList, ...jobsList].sort(() => 0.5 - Math.random());
-            gameItems.forEach((item) => {
-                const card = document.createElement('div');
-                card.className = 'card'; card.dataset.name = item;
-                card.innerHTML = `<div class="card-inner"><div class="card-face card-back"></div><div class="card-face card-front"><img src="${item}.png"></div></div>`;
-                card.addEventListener('click', onCardClick);
-                grid.appendChild(card);
+        function initBoard() {
+            const g = document.getElementById('gameGrid');
+            g.innerHTML = '';
+            const items = [...jobs, ...jobs].sort(() => 0.5 - Math.random());
+            items.forEach(name => {
+                const c = document.createElement('div');
+                c.className = 'card';
+                c.innerHTML = `<div class="card-inner" onclick="handleFlip(this.parentElement, '${name}')"><div class="card-face card-back"></div><div class="card-face card-front"><img src="${name}.png"></div></div>`;
+                g.appendChild(c);
             });
         }
 
-        function onCardClick() {
-            if (!gameActive || flippedCards.length >= 2 || this.classList.contains('flipped')) return;
-            
-            this.classList.add('flipped');
-            flippedCards.push(this);
-            speak(this.dataset.name.replace(/_/g, ' '));
+        function handleFlip(el, name) {
+            if (busy || el.classList.contains('flipped') || el.classList.contains('matched')) return;
 
-            if (flippedCards.length === 2) {
-                setTimeout(checkMatch, 700); // Faster for mobile
+            el.classList.add('flipped');
+            flipped.push({el, name});
+
+            if (flipped.length === 2) {
+                busy = true;
+                // SAFETY: If the app browser hangs, force unlock after 1.5s
+                setTimeout(checkMatch, 600); 
+                setTimeout(() => { busy = false; }, 1500); 
             }
         }
 
         function checkMatch() {
-            const [c1, c2] = flippedCards;
-            if (c1.dataset.name === c2.dataset.name) {
-                scores[currentPlayer]++;
-                c1.classList.add('matched'); c2.classList.add('matched');
+            const [c1, c2] = flipped;
+            if (c1.name === c2.name) {
+                scores[currentP]++;
+                c1.el.classList.add('matched');
+                c2.el.classList.add('matched');
             } else {
-                c1.classList.remove('flipped'); c2.classList.remove('flipped');
-                currentPlayer = (currentPlayer + 1) % numPlayers;
+                c1.el.classList.remove('flipped');
+                c2.el.classList.remove('flipped');
+                currentP = (currentP + 1) % numP;
             }
-            flippedCards = [];
-            updateScoreboard();
-            if (document.querySelectorAll('.matched').length === 30) triggerVictory("Winner!");
-        }
-
-        function updateScoreboard() {
-            const sb = document.getElementById('scoreboard');
-            sb.innerHTML = '';
-            for (let i = 0; i < numPlayers; i++) {
-                const div = document.createElement('div');
-                div.style.opacity = (i === currentPlayer) ? "1" : "0.4";
-                div.innerHTML = `${icons[i]}: ${scores[i]}`;
-                sb.appendChild(div);
+            flipped = [];
+            busy = false;
+            updateScores();
+            if (document.querySelectorAll('.matched').length === 30) {
+                document.getElementById('victory-screen').style.display = 'flex';
             }
         }
 
-        function triggerVictory(t) {
-            gameActive = false; clearInterval(timerInterval);
-            document.getElementById('winner-announcement').innerText = t;
-            document.getElementById('victory-screen').style.display = 'flex';
+        function updateScores() {
+            let html = "";
+            for(let i=0; i<numP; i++) {
+                let style = (i === currentP) ? "border: 2px solid pink; padding: 2px 5px; border-radius: 10px;" : "opacity: 0.5";
+                html += `<span style="${style}">${icons[i]} ${scores[i]}</span> `;
+            }
+            document.getElementById('score-area').innerHTML = html;
         }
-
-        function hideVictory(h) {
-            document.getElementById('victory-screen').style.display = 'none';
-            if (h) { document.getElementById('setup-screen').style.display = 'flex'; }
-            else { gameActive = true; resetGrid(); }
-        }
-
-        function goBack() { location.reload(); }
     </script>
 </body>
 </html>
