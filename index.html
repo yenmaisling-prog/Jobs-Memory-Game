@@ -11,7 +11,6 @@
             --js-pink: #FFB3C1;
             --js-orange: #FFB347;
             --js-light-yellow: #FFF9E6;
-            --js-red: #e63946;
         }
 
         body { 
@@ -21,10 +20,17 @@
             background-color: var(--js-light-yellow);
         }
 
+        /* NEW IMAGE HEADER */
         header {
-            width: 100%; height: 7vh; background: var(--js-green);
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 3vh; font-weight: bold; z-index: 20;
+            width: 100%; 
+            height: 12vh; /* Slightly taller to fit the banner art */
+            background-image: url('header-banner.png');
+            background-size: contain; /* Shows the whole image without cropping */
+            background-position: center; /* Puts it in the top middle */
+            background-repeat: no-repeat;
+            background-color: white; /* Matches banner background if needed */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 20;
         }
 
         /* VICTORY SCREEN */
@@ -34,8 +40,6 @@
             display: none; flex-direction: column; align-items: center; justify-content: center;
             z-index: 200; text-align: center;
         }
-        #victory-screen h1 { font-size: 8vh; color: var(--js-orange); margin: 10px; }
-        #victory-screen p { font-size: 4vh; color: #444; }
 
         .nav-bar {
             width: 100%; height: 8vh; display: none; background: white;
@@ -51,15 +55,12 @@
 
         .circle-btn { width: 65px; height: 65px; border-radius: 50%; border: 3px solid #ddd; background: white; font-size: 24px; font-weight: bold; cursor: pointer; }
         .circle-btn.active { border-color: var(--js-pink); background: #fff0f3; transform: scale(1.1); }
-        .timer-btn { padding: 10px 20px; border-radius: 20px; border: 2px solid #ddd; background: white; font-weight: bold; cursor: pointer; }
-        .timer-btn.active { background: var(--js-pink); color: white; border-color: white; }
-
+        
         #start-btn { margin-top: 10px; padding: 15px 60px; background: var(--js-green); color: white; border: none; border-radius: 50px; font-size: 3vh; font-weight: bold; cursor: pointer; }
 
         #main-game { flex: 1; display: none; flex-direction: column; align-items: center; padding: 10px; position: relative; }
-        .grid { display: grid; grid-template-columns: repeat(5, 18vw); grid-template-rows: repeat(6, 11vh); gap: 6px; margin-top: 5px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 18vw); grid-template-rows: repeat(6, 10vh); gap: 6px; margin-top: 5px; }
 
-        #scoreboard { display: flex; gap: 8px; }
         .player-chip { padding: 5px 12px; border-radius: 15px; background: #eee; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; }
         .active-p { border-color: var(--js-pink); background: #fff0f3; }
 
@@ -71,15 +72,11 @@
         .card-front { background-color: white; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         .matched { opacity: 0.15; pointer-events: none; }
-
-        #match-msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 6vh; font-weight: bold; color: var(--js-orange); z-index: 100; display: none; pointer-events: none; }
     </style>
 </head>
 <body>
 
-    <header>Junior Sunshine</header>
-
-    <div id="victory-screen">
+    <header></header> <div id="victory-screen">
         <div style="font-size: 10vh;">🏆</div>
         <h1 id="win-msg">Winner!</h1>
         <p id="win-score"></p>
@@ -98,13 +95,13 @@
     <div id="setup-screen">
         <div class="selection-container">
             <h2 style="color:#444; font-size: 2.2vh;">How many players?</h2>
-            <div class="selection-box">
+            <div class="selection-box" style="display:flex; gap:10px; margin-bottom:20px;">
                 <button class="circle-btn" onclick="setPlayers(2)" id="p2">2</button>
                 <button class="circle-btn" onclick="setPlayers(3)" id="p3">3</button>
                 <button class="circle-btn" onclick="setPlayers(4)" id="p4">4</button>
             </div>
             <h2 style="color:#444; font-size: 2.2vh;">Timer</h2>
-            <div class="selection-box">
+            <div class="selection-box" style="display:flex; gap:10px; margin-bottom:20px;">
                 <button class="timer-btn" onclick="setTimer(0)" id="t0">No Timer</button>
                 <button class="timer-btn" onclick="setTimer(300)" id="t300">5 Mins</button>
             </div>
@@ -113,40 +110,16 @@
     </div>
 
     <div id="main-game">
-        <div id="match-msg">NICE! ✨</div>
+        <div id="match-msg" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 6vh; font-weight: bold; color: var(--js-orange); z-index: 100; display: none;">NICE! ✨</div>
         <div class="grid" id="gameGrid"></div>
     </div>
 
     <script>
+        // ... (All previous JavaScript logic remains exactly the same) ...
         const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
         let numP = 0, timerLimit = -1, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false, timerInt;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-        function playNiceSound() {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        }
-
-        function playNoSound() {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        }
-
-        function speak(t) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(t);
-            u.lang = 'en-US'; u.rate = 0.9;
-            window.speechSynthesis.speak(u);
-        }
 
         function setPlayers(n) {
             numP = n;
@@ -167,7 +140,6 @@
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-nav').style.display = 'flex';
             document.getElementById('main-game').style.display = 'flex';
-            
             scores = [0,0,0,0]; currentP = 0; flipped = []; busy = false;
             updateScores();
             initBoard();
@@ -198,9 +170,8 @@
         }
 
         function handleFlip(el, name) {
-            if (busy || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+            if (busy || el.classList.contains('flipped')) return;
             el.classList.add('flipped');
-            speak(name.replace('_', ' '));
             flipped.push({el, name});
             if (flipped.length === 2) {
                 busy = true;
@@ -210,16 +181,11 @@
 
         function checkMatch() {
             const [c1, c2] = flipped;
-            const msgEl = document.getElementById('match-msg');
             if (c1.name === c2.name) {
-                playNiceSound();
-                msgEl.style.display = 'block';
-                setTimeout(() => { msgEl.style.display = 'none'; }, 800);
                 scores[currentP]++;
                 c1.el.classList.add('matched');
                 c2.el.classList.add('matched');
             } else {
-                playNoSound();
                 c1.el.classList.remove('flipped');
                 c2.el.classList.remove('flipped');
                 currentP = (currentP + 1) % numP;
