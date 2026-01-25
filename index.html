@@ -11,6 +11,7 @@
             --js-pink: #FFB3C1;
             --js-orange: #FFB347;
             --js-light-yellow: #FFF9E6;
+            --js-red: #e63946;
         }
 
         body { 
@@ -34,12 +35,16 @@
             justify-content: space-between; padding: 0 10px; box-sizing: border-box; z-index: 15;
         }
 
-        #scoreboard { display: flex; flex-direction: row; gap: 8px; align-items: center; flex-grow: 1; justify-content: center; }
-        .player-chip { padding: 4px 10px; border-radius: 15px; background: #f7f7f7; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; white-space: nowrap; }
+        #scoreboard { display: flex; flex-direction: row; gap: 8px; align-items: center; flex-grow: 1; }
+        .player-chip { padding: 4px 10px; border-radius: 15px; background: #f7f7f7; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; }
         .active-p { border-color: var(--js-pink); background: #fff0f3; transform: scale(1.1); }
 
-        .grid { display: grid; grid-template-columns: repeat(5, 18vw); grid-template-rows: repeat(6, 10vh); gap: 6px; margin-top: 10px; }
-        #main-game { flex: 1; display: none; flex-direction: column; align-items: center; position: relative; }
+        .btn-group { display: flex; gap: 12px; }
+        .nav-btn { background: none; border: none; font-size: 2.8vh; cursor: pointer; transition: transform 0.2s; }
+        .nav-btn:active { transform: scale(0.9); }
+
+        #main-game { flex: 1; display: none; flex-direction: column; align-items: center; position: relative; padding: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 18vw); grid-template-rows: repeat(6, 10vh); gap: 6px; }
 
         .card { width: 100%; height: 100%; perspective: 1000px; }
         .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
@@ -50,11 +55,7 @@
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         .matched { opacity: 0.15; pointer-events: none; }
 
-        #bottom-bar { width: 100%; height: 6vh; display: none; background: white; border-top: 1px solid #eee; justify-content: center; align-items: center; gap: 15px; }
-        .btn-toggle { background: var(--js-blue); color: white; border: none; padding: 5px 12px; border-radius: 10px; font-size: 1.4vh; font-weight: bold; }
-        .btn-toggle.off { background: #ccc; }
-
-        #victory-screen { position: fixed; inset: 0; background: white; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        #victory-screen { position: fixed; inset: 0; background: white; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     </style>
 </head>
 <body>
@@ -62,21 +63,22 @@
     <header></header>
 
     <div id="game-nav" class="nav-bar">
-        <button onclick="location.reload()" style="background:none; border:none; font-size:2.5vh;">🏠</button>
         <div id="scoreboard"></div>
-        <div id="timer-txt" style="font-weight:bold; font-size:1.8vh; min-width:40px;"></div>
-        <button onclick="startGame()" style="background:none; border:none; font-size:2.5vh;">🔄</button>
+        <div class="btn-group">
+            <button class="nav-btn" title="Home" onclick="location.reload()">🏠</button>
+            <button class="nav-btn" title="Restart" onclick="startGame()">🔄</button>
+        </div>
     </div>
 
     <div id="setup-screen" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
         <div style="background:white; padding:30px; border-radius:20px; border:3px dashed var(--js-pink); text-align:center;">
-            <p>Players</p>
-            <div id="p-select" style="display:flex; gap:10px; margin-bottom:20px;">
-                <button onclick="setPlayers(2)" id="p2" style="width:50px; height:50px; border-radius:50%; border:1px solid #ddd; background:white;">2</button>
-                <button onclick="setPlayers(3)" id="p3" style="width:50px; height:50px; border-radius:50%; border:1px solid #ddd; background:white;">3</button>
-                <button onclick="setPlayers(4)" id="p4" style="width:50px; height:50px; border-radius:50%; border:1px solid #ddd; background:white;">4</button>
+            <p style="font-weight:bold; margin-bottom:15px;">How many players?</p>
+            <div id="p-select" style="display:flex; gap:10px; margin-bottom:20px; justify-content:center;">
+                <button onclick="setPlayers(2)" id="p2" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">2</button>
+                <button onclick="setPlayers(3)" id="p3" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">3</button>
+                <button onclick="setPlayers(4)" id="p4" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">4</button>
             </div>
-            <button id="start-btn" onclick="startGame()" style="display:none; padding:12px 40px; background:var(--js-green); color:white; border:none; border-radius:30px; font-weight:bold;">START GAME</button>
+            <button id="start-btn" onclick="startGame()" style="display:none; padding:12px 40px; background:var(--js-green); color:white; border:none; border-radius:30px; font-weight:bold; cursor:pointer; box-shadow: 0 4px 0 #58a673;">START</button>
         </div>
     </div>
 
@@ -84,38 +86,44 @@
         <div class="grid" id="gameGrid"></div>
     </div>
 
-    <div id="bottom-bar">
-        <button id="v-btn" class="btn-toggle" onclick="toggleVoices()">🗣️ Voice: ON</button>
-        <button id="s-btn" class="btn-toggle" onclick="toggleSounds()">🎵 Audio: ON</button>
-    </div>
-
     <div id="victory-screen">
         <div style="font-size: 15vh;">🏆</div>
-        <h1 id="win-msg" style="color:var(--js-orange); font-size: 6vh;"></h1>
-        <button onclick="location.reload()" style="padding:15px 40px; background:var(--js-green); color:white; border:none; border-radius:50px; font-weight:bold; margin-top:20px;">PLAY AGAIN</button>
+        <h1 id="win-msg" style="color:var(--js-orange); font-size: 6vh; margin: 10px 0;"></h1>
+        <button onclick="location.reload()" style="padding:15px 40px; background:var(--js-green); color:white; border:none; border-radius:50px; font-weight:bold; cursor:pointer;">PLAY AGAIN</button>
     </div>
 
     <script>
         const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
-        let numP = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false, voicesOn = true, soundsOn = true;
+        let numP = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        function toggleVoices() { voicesOn = !voicesOn; document.getElementById('v-btn').innerText = voicesOn ? "🗣️ Voice: ON" : "🗣️ Voice: OFF"; document.getElementById('v-btn').classList.toggle('off', !voicesOn); }
-        function toggleSounds() { soundsOn = !soundsOn; document.getElementById('s-btn').innerText = soundsOn ? "🎵 Audio: ON" : "🎵 Audio: OFF"; document.getElementById('s-btn').classList.toggle('off', !soundsOn); }
-
-        function playBeep(freq) {
-            if (!soundsOn) return;
+        // --- NEW AUDIO FUNCTIONS ---
+        function playNiceAudio() {
             const osc = audioCtx.createOscillator();
             const g = audioCtx.createGain();
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.2); // C6
+            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
             osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playNoAudio() {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+            osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.2); // A2
+            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
         }
 
         function speak(t) {
-            if (!voicesOn) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(t);
             u.lang = 'en-US'; u.rate = 0.9;
@@ -124,8 +132,13 @@
 
         function setPlayers(n) {
             numP = n;
-            document.querySelectorAll('#p-select button').forEach(b => b.style.background = "white");
-            document.getElementById('p'+n).style.background = "var(--js-pink)";
+            document.querySelectorAll('#p-select button').forEach(b => {
+                b.style.background = "white";
+                b.style.borderColor = "#ddd";
+            });
+            const btn = document.getElementById('p'+n);
+            btn.style.background = "var(--js-pink)";
+            btn.style.borderColor = "white";
             document.getElementById('start-btn').style.display = "block";
         }
 
@@ -134,8 +147,7 @@
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-nav').style.display = 'flex';
             document.getElementById('main-game').style.display = 'flex';
-            document.getElementById('bottom-bar').style.display = 'flex';
-            scores = [0,0,0,0]; currentP = 0;
+            scores = [0,0,0,0]; currentP = 0; flipped = [];
             updateScores(); initBoard();
         }
 
@@ -158,19 +170,19 @@
             flipped.push({el, name});
             if (flipped.length === 2) {
                 busy = true;
-                setTimeout(checkMatch, 700);
+                setTimeout(checkMatch, 800);
             }
         }
 
         function checkMatch() {
             const [c1, c2] = flipped;
             if (c1.name === c2.name) {
-                playBeep(880); // High ting for success
+                playNiceAudio(); // SUCCESS SOUND
                 scores[currentP]++;
                 c1.el.classList.add('matched');
                 c2.el.classList.add('matched');
             } else {
-                playBeep(330); // Lower tone for turn change
+                playNoAudio(); // FAILURE SOUND
                 c1.el.classList.remove('flipped');
                 c2.el.classList.remove('flipped');
                 currentP = (currentP + 1) % numP;
@@ -188,10 +200,11 @@
         }
 
         function endMatch() {
-            const winIdx = scores.indexOf(Math.max(...scores.slice(0, numP)));
+            const max = Math.max(...scores.slice(0, numP));
+            const winIdx = scores.indexOf(max);
             document.getElementById('win-msg').innerText = `${icons[winIdx]} WINS!`;
             document.getElementById('victory-screen').style.display = 'flex';
-            speak("Congratulations! " + icons[winIdx] + " is the winner!");
+            speak("Winner! Good job " + icons[winIdx]);
         }
     </script>
 </body>
