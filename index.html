@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Junior Sunshine</title>
+    <title>Junior Sunshine - Jobs</title>
     <style>
         :root {
             --js-green: #76C893;
@@ -55,7 +55,6 @@
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         .matched { opacity: 0.15; pointer-events: none; }
 
-        /* CENTERED SETUP */
         #setup-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .selection-container { 
             background: white; padding: 30px; border-radius: 25px; 
@@ -141,9 +140,36 @@
             updateScores(); initBoard();
         }
 
+        // --- SMART SHUFFLE LOGIC ---
+        function getSmartShuffle() {
+            let deck = [...jobs, ...jobs];
+            const cols = 5;
+            let isValid = false;
+            let attempts = 0;
+
+            // Try to find a layout where no pairs touch (limit to 50 attempts to prevent infinite loops)
+            while (!isValid && attempts < 50) {
+                deck.sort(() => Math.random() - 0.5);
+                isValid = true;
+                attempts++;
+
+                for (let i = 0; i < deck.length; i++) {
+                    // Check horizontal neighbor (Right)
+                    if ((i + 1) % cols !== 0) {
+                        if (deck[i] === deck[i + 1]) { isValid = false; break; }
+                    }
+                    // Check vertical neighbor (Below)
+                    if (i + cols < deck.length) {
+                        if (deck[i] === deck[i + cols]) { isValid = false; break; }
+                    }
+                }
+            }
+            return deck;
+        }
+
         function initBoard() {
             const g = document.getElementById('gameGrid');
-            const items = [...jobs, ...jobs].sort(() => 0.5 - Math.random());
+            const items = getSmartShuffle(); // Uses the smart shuffle instead of simple sort
             g.innerHTML = '';
             items.forEach(name => {
                 const c = document.createElement('div');
@@ -167,12 +193,12 @@
         function checkMatch() {
             const [c1, c2] = flipped;
             if (c1.name === c2.name) {
-                speak("NICE"); // Only Voice Feedback
+                speak("NICE");
                 scores[currentP]++;
                 c1.el.classList.add('matched');
                 c2.el.classList.add('matched');
             } else {
-                speak("NO"); // Only Voice Feedback
+                speak("NO");
                 c1.el.classList.remove('flipped');
                 c2.el.classList.remove('flipped');
                 currentP = (currentP + 1) % numP;
