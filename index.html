@@ -11,7 +11,6 @@
             --js-pink: #FFB3C1;
             --js-orange: #FFB347;
             --js-light-yellow: #FFF9E6;
-            --js-red: #e63946;
         }
 
         body { 
@@ -39,9 +38,10 @@
         .player-chip { padding: 4px 10px; border-radius: 15px; background: #f7f7f7; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; }
         .active-p { border-color: var(--js-pink); background: #fff0f3; transform: scale(1.1); }
 
-        .btn-group { display: flex; gap: 12px; }
-        .nav-btn { background: none; border: none; font-size: 2.8vh; cursor: pointer; transition: transform 0.2s; }
-        .nav-btn:active { transform: scale(0.9); }
+        .btn-group { display: flex; gap: 12px; align-items: center; }
+        .nav-btn { background: none; border: none; font-size: 2.5vh; cursor: pointer; transition: transform 0.2s; }
+        .voice-toggle { font-size: 2.2vh; filter: grayscale(1); opacity: 0.5; }
+        .voice-active { filter: grayscale(0); opacity: 1; }
 
         #main-game { flex: 1; display: none; flex-direction: column; align-items: center; position: relative; padding: 10px; }
         .grid { display: grid; grid-template-columns: repeat(5, 18vw); grid-template-rows: repeat(6, 10vh); gap: 6px; }
@@ -55,6 +55,14 @@
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         .matched { opacity: 0.15; pointer-events: none; }
 
+        /* CENTERED SETUP */
+        #setup-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .selection-container { 
+            background: white; padding: 30px; border-radius: 25px; 
+            border: 3px dashed var(--js-pink); text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
         #victory-screen { position: fixed; inset: 0; background: white; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     </style>
 </head>
@@ -65,20 +73,21 @@
     <div id="game-nav" class="nav-bar">
         <div id="scoreboard"></div>
         <div class="btn-group">
-            <button class="nav-btn" title="Home" onclick="location.reload()">🏠</button>
-            <button class="nav-btn" title="Restart" onclick="startGame()">🔄</button>
+            <button id="voice-btn" class="nav-btn voice-toggle voice-active" onclick="toggleVoice()">🗣️</button>
+            <button class="nav-btn" onclick="location.reload()">🏠</button>
+            <button class="nav-btn" onclick="startGame()">🔄</button>
         </div>
     </div>
 
-    <div id="setup-screen" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-        <div style="background:white; padding:30px; border-radius:20px; border:3px dashed var(--js-pink); text-align:center;">
-            <p style="font-weight:bold; margin-bottom:15px;">How many players?</p>
-            <div id="p-select" style="display:flex; gap:10px; margin-bottom:20px; justify-content:center;">
-                <button onclick="setPlayers(2)" id="p2" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">2</button>
-                <button onclick="setPlayers(3)" id="p3" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">3</button>
-                <button onclick="setPlayers(4)" id="p4" style="width:55px; height:55px; border-radius:50%; border:2px solid #ddd; background:white; font-weight:bold; cursor:pointer;">4</button>
+    <div id="setup-screen">
+        <div class="selection-container">
+            <p style="font-weight:bold; margin-bottom:15px; color: #444;">How many players?</p>
+            <div id="p-select" style="display:flex; gap:15px; margin-bottom:20px;">
+                <button onclick="setPlayers(2)" id="p2" style="width:60px; height:60px; border-radius:50%; border:2px solid #ddd; background:white; font-size: 20px; font-weight:bold; cursor:pointer;">2</button>
+                <button onclick="setPlayers(3)" id="p3" style="width:60px; height:60px; border-radius:50%; border:2px solid #ddd; background:white; font-size: 20px; font-weight:bold; cursor:pointer;">3</button>
+                <button onclick="setPlayers(4)" id="p4" style="width:60px; height:60px; border-radius:50%; border:2px solid #ddd; background:white; font-size: 20px; font-weight:bold; cursor:pointer;">4</button>
             </div>
-            <button id="start-btn" onclick="startGame()" style="display:none; padding:12px 40px; background:var(--js-green); color:white; border:none; border-radius:30px; font-weight:bold; cursor:pointer; box-shadow: 0 4px 0 #58a673;">START</button>
+            <button id="start-btn" onclick="startGame()" style="display:none; padding:15px 50px; background:var(--js-green); color:white; border:none; border-radius:30px; font-weight:bold; cursor:pointer; font-size: 18px; box-shadow: 0 4px 0 #58a673;">START</button>
         </div>
     </div>
 
@@ -94,39 +103,21 @@
 
     <script>
         const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
-        let numP = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false;
+        let numP = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false, isVoiceOn = true;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // --- NEW AUDIO FUNCTIONS ---
-        function playNiceAudio() {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
-            osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.2); // C6
-            g.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        }
-
-        function playNoAudio() {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
-            osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.2); // A2
-            g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        function toggleVoice() {
+            isVoiceOn = !isVoiceOn;
+            const btn = document.getElementById('voice-btn');
+            btn.classList.toggle('voice-active', isVoiceOn);
         }
 
         function speak(t) {
+            if (!isVoiceOn) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(t);
-            u.lang = 'en-US'; u.rate = 0.9;
+            u.lang = 'en-US';
+            u.rate = 1.0; 
             window.speechSynthesis.speak(u);
         }
 
@@ -143,7 +134,6 @@
         }
 
         function startGame() {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-nav').style.display = 'flex';
             document.getElementById('main-game').style.display = 'flex';
@@ -177,12 +167,12 @@
         function checkMatch() {
             const [c1, c2] = flipped;
             if (c1.name === c2.name) {
-                playNiceAudio(); // SUCCESS SOUND
+                speak("NICE"); // Only Voice Feedback
                 scores[currentP]++;
                 c1.el.classList.add('matched');
                 c2.el.classList.add('matched');
             } else {
-                playNoAudio(); // FAILURE SOUND
+                speak("NO"); // Only Voice Feedback
                 c1.el.classList.remove('flipped');
                 c2.el.classList.remove('flipped');
                 currentP = (currentP + 1) % numP;
@@ -200,8 +190,7 @@
         }
 
         function endMatch() {
-            const max = Math.max(...scores.slice(0, numP));
-            const winIdx = scores.indexOf(max);
+            const winIdx = scores.indexOf(Math.max(...scores.slice(0, numP)));
             document.getElementById('win-msg').innerText = `${icons[winIdx]} WINS!`;
             document.getElementById('victory-screen').style.display = 'flex';
             speak("Winner! Good job " + icons[winIdx]);
