@@ -20,10 +20,9 @@
             height: 100vh; width: 100vw; 
             overflow: hidden;
             display: flex; flex-direction: column; 
-            background-color: var(--js-light-yellow); /* PLAIN COLOR BACKGROUND */
+            background-color: var(--js-light-yellow);
         }
 
-        /* HEADER BANNER */
         header {
             width: 100%; height: 7vh;
             background: var(--js-green);
@@ -33,11 +32,10 @@
             z-index: 20;
         }
 
-        /* GAME NAVIGATION & SCORES (Always Visible) */
+        /* Top Nav Bar (Scores/Timer) */
         .nav-bar {
             width: 100%; height: 8vh;
-            display: none; /* Shown only during game */
-            background: white;
+            display: none; background: white;
             border-bottom: 2px solid #eee;
             justify-content: space-between; align-items: center;
             padding: 0 15px; box-sizing: border-box;
@@ -50,7 +48,22 @@
             border-radius: 8px; font-weight: bold; font-size: 1.6vh; cursor: pointer;
         }
 
-        /* SETUP SCREEN */
+        /* Bottom Settings Bar (Audio/Voice) */
+        .settings-bar {
+            width: 100%; height: 8vh;
+            display: none; background: rgba(255,255,255,0.8);
+            border-top: 2px solid #eee;
+            justify-content: center; align-items: center; gap: 20px;
+            z-index: 15;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px; border-radius: 20px; border: none;
+            background: var(--js-blue); color: white; font-weight: bold;
+            cursor: pointer; font-size: 1.6vh;
+        }
+        .toggle-btn.off { background: #999; }
+
         #setup-screen {
             flex: 1; display: flex; flex-direction: column; 
             align-items: center; justify-content: center;
@@ -82,7 +95,6 @@
             font-weight: bold; cursor: pointer; box-shadow: 0 5px 0 #58a673;
         }
 
-        /* GAME GRID AREA */
         #main-game {
             flex: 1; display: none; flex-direction: column; align-items: center; padding: 10px;
         }
@@ -95,12 +107,10 @@
             margin-top: 5px;
         }
 
-        /* PLAYER CHIPS */
         #scoreboard { display: flex; gap: 8px; }
         .player-chip { padding: 5px 12px; border-radius: 15px; background: #eee; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; }
         .active-p { border-color: var(--js-pink); background: #fff0f3; }
 
-        /* CARD STYLES */
         .card { width: 100%; height: 100%; perspective: 1000px; }
         .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
         .card.flipped .card-inner { transform: rotateY(180deg); }
@@ -145,10 +155,50 @@
         <div class="grid" id="gameGrid"></div>
     </div>
 
+    <div id="bottom-settings" class="settings-bar">
+        <button id="v-btn" class="toggle-btn" onclick="toggleVoices()">🗣️ Voices: ON</button>
+        <button id="s-btn" class="toggle-btn" onclick="toggleSounds()">🎵 Audio: ON</button>
+    </div>
+
     <script>
         const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
         let numP = 0, timerLimit = -1, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false;
+        let voicesOn = true, soundsOn = true;
         const icons = ['🐥', '🐷', '🐻', '🐰'];
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function toggleVoices() {
+            voicesOn = !voicesOn;
+            document.getElementById('v-btn').innerText = voicesOn ? "🗣️ Voices: ON" : "🗣️ Voices: OFF";
+            document.getElementById('v-btn').classList.toggle('off', !voicesOn);
+        }
+
+        function toggleSounds() {
+            soundsOn = !soundsOn;
+            document.getElementById('s-btn').innerText = soundsOn ? "🎵 Audio: ON" : "🎵 Audio: OFF";
+            document.getElementById('s-btn').classList.toggle('off', !soundsOn);
+        }
+
+        function playTone(freq, duration) {
+            if (!soundsOn) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function speak(t) {
+            if (!voicesOn) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(t);
+            u.lang = 'en-US'; u.rate = 0.9;
+            window.speechSynthesis.speak(u);
+        }
 
         function setPlayers(n) {
             numP = n;
@@ -165,9 +215,11 @@
         }
 
         function startGame() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-nav').style.display = 'flex';
             document.getElementById('main-game').style.display = 'flex';
+            document.getElementById('bottom-settings').style.display = 'flex';
             
             scores = [0,0,0,0]; currentP = 0; flipped = []; busy = false;
             updateScores();
@@ -189,6 +241,7 @@
         function handleFlip(el, name) {
             if (busy || el.classList.contains('flipped') || el.classList.contains('matched')) return;
             el.classList.add('flipped');
+            speak(name.replace('_', ' '));
             flipped.push({el, name});
             if (flipped.length === 2) {
                 busy = true;
@@ -199,10 +252,12 @@
         function checkMatch() {
             const [c1, c2] = flipped;
             if (c1.name === c2.name) {
+                playTone(800, 0.4);
                 scores[currentP]++;
                 c1.el.classList.add('matched');
                 c2.el.classList.add('matched');
             } else {
+                playTone(300, 0.3);
                 c1.el.classList.remove('flipped');
                 c2.el.classList.remove('flipped');
                 currentP = (currentP + 1) % numP;
