@@ -11,57 +11,62 @@
             --js-pink: #FFB3C1;
             --js-orange: #FFB347;
             --js-light-yellow: #FFF9E6;
+            --js-red: #e63946;
         }
 
         body { 
             font-family: "Helvetica Neue", Arial, sans-serif; 
             margin: 0; padding: 0;
             height: 100vh; width: 100vw; 
-            overflow: hidden; /* Prevents scrolling */
-            display: flex; flex-direction: column; align-items: center;
-
-            /* BACKGROUND SETTINGS */
-            background-image: url('background.png');
-            background-size: 90%; /* Makes the background a little smaller */
-            background-position: center bottom; /* Keeps students at the bottom */
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            background-color: var(--js-light-yellow);
+            overflow: hidden;
+            display: flex; flex-direction: column; 
+            background-color: var(--js-light-yellow); /* PLAIN COLOR BACKGROUND */
         }
 
         /* HEADER BANNER */
         header {
-            width: 100%; height: 8vh;
+            width: 100%; height: 7vh;
             background: var(--js-green);
             display: flex; align-items: center; justify-content: center;
-            color: white; font-size: 3.5vh; font-weight: bold;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            z-index: 10;
+            color: white; font-size: 3vh; font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 20;
         }
 
-        /* Setup Screen Overlay */
+        /* GAME NAVIGATION & SCORES (Always Visible) */
+        .nav-bar {
+            width: 100%; height: 8vh;
+            display: none; /* Shown only during game */
+            background: white;
+            border-bottom: 2px solid #eee;
+            justify-content: space-between; align-items: center;
+            padding: 0 15px; box-sizing: border-box;
+            z-index: 15;
+        }
+
+        .nav-btns { display: flex; gap: 10px; }
+        .nav-btn {
+            background: #f8f8f8; border: 1px solid #ddd; padding: 6px 12px;
+            border-radius: 8px; font-weight: bold; font-size: 1.6vh; cursor: pointer;
+        }
+
+        /* SETUP SCREEN */
         #setup-screen {
-            flex: 1; width: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 5;
+            flex: 1; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center;
         }
 
         .selection-container { 
-            background: rgba(255, 255, 255, 0.9);
-            padding: 30px; border-radius: 30px;
+            background: white; padding: 25px; border-radius: 25px;
             border: 4px dashed var(--js-pink);
             display: flex; flex-direction: column; align-items: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
         }
 
-        .title-bubble h2 { margin: 5px 0 15px 0; font-size: 2.5vh; color: #444; }
-
-        .selection-box { display: flex; gap: 15px; margin-bottom: 20px; }
-        
+        .selection-box { display: flex; gap: 12px; margin-bottom: 20px; }
         .circle-btn {
-            width: 60px; height: 60px; border-radius: 50%; border: 3px solid #ddd;
+            width: 65px; height: 65px; border-radius: 50%; border: 3px solid #ddd;
             background: white; font-size: 24px; font-weight: bold; cursor: pointer;
-            transition: 0.2s;
         }
         .circle-btn.active { border-color: var(--js-pink); background: #fff0f3; transform: scale(1.1); }
 
@@ -72,84 +77,107 @@
         .timer-btn.active { background: var(--js-pink); color: white; border-color: white; }
 
         #start-btn {
-            margin-top: 15px; padding: 15px 50px; background: var(--js-green); 
+            margin-top: 10px; padding: 15px 60px; background: var(--js-green); 
             color: white; border: none; border-radius: 50px; font-size: 3vh; 
             font-weight: bold; cursor: pointer; box-shadow: 0 5px 0 #58a673;
         }
 
-        /* HIDDEN ELEMENTS */
-        .game-ui { display: none; flex-direction: column; align-items: center; width: 100%; }
-        .grid { display: grid; grid-template-columns: repeat(5, 16vw); grid-template-rows: repeat(6, 10vh); gap: 5px; margin-top: 10px; }
-        
-        /* ... existing card styles stay the same ... */
+        /* GAME GRID AREA */
+        #main-game {
+            flex: 1; display: none; flex-direction: column; align-items: center; padding: 10px;
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 18vw); 
+            grid-template-rows: repeat(6, 11vh); 
+            gap: 6px; 
+            margin-top: 5px;
+        }
+
+        /* PLAYER CHIPS */
+        #scoreboard { display: flex; gap: 8px; }
+        .player-chip { padding: 5px 12px; border-radius: 15px; background: #eee; font-weight: bold; font-size: 1.6vh; border: 2px solid transparent; }
+        .active-p { border-color: var(--js-pink); background: #fff0f3; }
+
+        /* CARD STYLES */
         .card { width: 100%; height: 100%; perspective: 1000px; }
         .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.4s; transform-style: preserve-3d; }
         .card.flipped .card-inner { transform: rotateY(180deg); }
-        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 8px; }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 8px; border: 1px solid #ddd; }
         .card-back { background-color: var(--js-green); }
         .card-front { background-color: white; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
-        .card-front img { max-width: 80%; max-height: 80%; }
-        .matched { opacity: 0.2; pointer-events: none; }
+        .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
+        .matched { opacity: 0.15; pointer-events: none; }
     </style>
 </head>
 <body>
 
     <header>Junior Sunshine</header>
 
+    <div id="game-nav" class="nav-bar">
+        <div id="scoreboard"></div>
+        <div id="timer-txt" style="font-weight: bold; font-size: 2.5vh;"></div>
+        <div class="nav-btns">
+            <button class="nav-btn" onclick="location.reload()">🏠 Home</button>
+            <button class="nav-btn" onclick="startGame()">🔄 Reset</button>
+        </div>
+    </div>
+
     <div id="setup-screen">
         <div class="selection-container">
-            <div class="title-bubble"><h2>How many players?</h2></div>
+            <h2 style="color:#444; font-size: 2.2vh;">How many players?</h2>
             <div class="selection-box">
                 <button class="circle-btn" onclick="setPlayers(2)" id="p2">2</button>
                 <button class="circle-btn" onclick="setPlayers(3)" id="p3">3</button>
                 <button class="circle-btn" onclick="setPlayers(4)" id="p4">4</button>
             </div>
-            <div class="title-bubble"><h2>Timer</h2></div>
+            <h2 style="color:#444; font-size: 2.2vh;">Timer</h2>
             <div class="selection-box">
-                <button class="timer-btn" onclick="setTimer(0)" id="t0">None</button>
-                <button class="timer-btn" onclick="setTimer(300)" id="t300">5m</button>
+                <button class="timer-btn" onclick="setTimer(0)" id="t0">No Timer</button>
+                <button class="timer-btn" onclick="setTimer(300)" id="t300">5 Mins</button>
             </div>
-            <button id="start-btn" onclick="startGame()" style="display: none;">START</button>
+            <button id="start-btn" onclick="startGame()" style="display: none;">START GAME</button>
         </div>
     </div>
 
-    <div id="main-game" class="game-ui">
-        <div id="gameGrid" class="grid"></div>
+    <div id="main-game">
+        <div class="grid" id="gameGrid"></div>
     </div>
 
     <script>
-        // Use your existing JavaScript here to keep the logic
         const jobs = ['teacher', 'scientist', 'police_officer', 'pilot', 'nurse', 'musician', 'firefighter', 'doctor', 'dentist', 'cook', 'baseball_player', 'baker', 'astronaut', 'artist', 'actor'];
-        let numP = 0, timerLimit = -1, timeLeft = 0, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false;
+        let numP = 0, timerLimit = -1, scores = [0,0,0,0], currentP = 0, flipped = [], busy = false;
+        const icons = ['🐥', '🐷', '🐻', '🐰'];
 
         function setPlayers(n) {
             numP = n;
             document.querySelectorAll('.circle-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('p'+n).classList.add('active');
-            checkReady();
+            if (timerLimit !== -1) document.getElementById('start-btn').style.display = 'block';
         }
 
         function setTimer(s) {
             timerLimit = s;
             document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('t'+s).classList.add('active');
-            checkReady();
-        }
-
-        function checkReady() {
-            if (numP > 0 && timerLimit !== -1) document.getElementById('start-btn').style.display = 'block';
+            if (numP > 0) document.getElementById('start-btn').style.display = 'block';
         }
 
         function startGame() {
             document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-nav').style.display = 'flex';
             document.getElementById('main-game').style.display = 'flex';
+            
+            scores = [0,0,0,0]; currentP = 0; flipped = []; busy = false;
+            updateScores();
             initBoard();
         }
 
         function initBoard() {
             const g = document.getElementById('gameGrid');
-            const items = [...jobs, ...jobs].sort(() => 0.5 - Math.random());
             g.innerHTML = '';
+            const items = [...jobs, ...jobs].sort(() => 0.5 - Math.random());
             items.forEach(name => {
                 const c = document.createElement('div');
                 c.className = 'card';
@@ -159,9 +187,35 @@
         }
 
         function handleFlip(el, name) {
-            if (busy || el.classList.contains('flipped')) return;
+            if (busy || el.classList.contains('flipped') || el.classList.contains('matched')) return;
             el.classList.add('flipped');
-            // ... add your match logic here ...
+            flipped.push({el, name});
+            if (flipped.length === 2) {
+                busy = true;
+                setTimeout(checkMatch, 600);
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flipped;
+            if (c1.name === c2.name) {
+                scores[currentP]++;
+                c1.el.classList.add('matched');
+                c2.el.classList.add('matched');
+            } else {
+                c1.el.classList.remove('flipped');
+                c2.el.classList.remove('flipped');
+                currentP = (currentP + 1) % numP;
+            }
+            flipped = []; busy = false; updateScores();
+        }
+
+        function updateScores() {
+            let h = "";
+            for(let i=0; i<numP; i++) {
+                h += `<div class="player-chip ${i===currentP?'active-p':''}">${icons[i]} ${scores[i]}</div>`;
+            }
+            document.getElementById('scoreboard').innerHTML = h;
         }
     </script>
 </body>
