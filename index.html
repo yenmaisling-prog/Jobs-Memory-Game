@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Junior Sunshine 6 - Professional Edition</title>
+    <title>Junior Sunshine - Jobs Memory Game</title>
     <style>
         :root {
             --js-green: #76C893;
@@ -16,38 +16,33 @@
 
         body { 
             font-family: "Helvetica Neue", Arial, sans-serif; 
-            background-color: var(--js-light-yellow); 
-            display: flex; flex-direction: column; align-items: center; 
             margin: 0; height: 100vh; width: 100vw; overflow: hidden;
             -webkit-tap-highlight-color: transparent;
+            display: flex; flex-direction: column; align-items: center;
+
+            /* FIXED BACKGROUND LOGIC */
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
         }
 
         header {
-            width: 100%; background-color: white;
+            width: 100%; background-color: rgba(255, 255, 255, 0.9);
             display: flex; justify-content: center; align-items: center;
             height: 10vh; border-bottom: 4px solid var(--js-green);
             z-index: 10;
         }
         .header-img { height: 80%; object-fit: contain; }
 
-        /* Setup Screen with Background Image */
+        /* Setup Screen Overlay */
         #setup-screen {
             position: absolute; top: 10vh; z-index: 100;
             width: 100%; height: 90vh;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            /* Added background image logic here */
-            background-image: url('background.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
-        /* Overlay to make text readable over the background */
-        #setup-screen::before {
-            content: "";
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255, 249, 230, 0.7); /* Soft yellow tint */
-            z-index: -1;
+            background: rgba(255, 249, 230, 0.6); /* Tint to make buttons pop */
+            backdrop-filter: blur(2px); /* Subtle blur for professionalism */
         }
 
         .title-bubble {
@@ -77,10 +72,12 @@
             font-weight: bold; cursor: pointer; box-shadow: 0 6px 0 #58a673;
         }
 
-        /* Nav & Grid */
+        /* Navigation Bar */
         .nav-container {
             display: flex; justify-content: space-between; align-items: center;
             width: 95vw; height: 8vh; margin-top: 5px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 0 10px; border-radius: 15px;
         }
         .nav-btns { display: flex; gap: 8px; }
         .nav-btn {
@@ -88,6 +85,7 @@
             border-radius: 10px; font-weight: bold; font-size: 1.8vh; cursor: pointer;
         }
 
+        /* Game Grid */
         .grid { 
             display: grid; grid-template-columns: repeat(5, 18vw); 
             grid-template-rows: repeat(6, 11vh); gap: 6px; margin-top: 5px;
@@ -102,7 +100,7 @@
         .card-front { background-color: white; transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
         .card-front img { max-width: 85%; max-height: 85%; object-fit: contain; }
         
-        .matched { opacity: 0.25; pointer-events: none; transition: 0.5s; }
+        .matched { opacity: 0.15; pointer-events: none; transition: 0.5s; }
 
         /* Scoreboard */
         #scoreboard { display: flex; gap: 8px; }
@@ -110,12 +108,13 @@
         .active-p { border-color: var(--js-pink); background: #fff0f3; box-shadow: 0 0 10px var(--js-pink); }
 
         /* Footer */
-        .footer { height: 8vh; display: flex; gap: 15px; align-items: center; margin-top: 10px; }
+        .footer { height: 8vh; display: flex; gap: 15px; align-items: center; margin-top: 10px; z-index: 5; }
         .toggle-btn { 
             padding: 10px 20px; border-radius: 20px; border: none; 
             background: var(--js-blue); color: white; font-weight: bold; cursor: pointer;
+            box-shadow: 0 3px 0 #3d8ba3;
         }
-        .toggle-btn.off { background: #999; }
+        .toggle-btn.off { background: #999; box-shadow: 0 3px 0 #666; }
 
         #victory-screen {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
@@ -126,8 +125,8 @@
 <body>
 
     <div id="victory-screen">
-        <div style="font-size: 100px;">🎉</div>
-        <h1 style="font-size: 6vh; color: var(--js-orange); text-align: center;" id="win-msg"></h1>
+        <div style="font-size: 80px;">🎉</div>
+        <h1 style="font-size: 5vh; color: var(--js-orange); text-align: center;" id="win-msg"></h1>
         <button onclick="location.reload()" style="padding: 15px 50px; border-radius: 50px; background: var(--js-green); color: white; border: none; font-size: 3vh; font-weight: bold; cursor: pointer;">PLAY AGAIN</button>
     </div>
 
@@ -153,7 +152,7 @@
         <div id="timer-txt" style="font-weight: bold; font-size: 3.5vh; color: #444;"></div>
         <div class="nav-btns">
             <button class="nav-btn" onclick="resetGrid()">🔄 Reset</button>
-            <button class="nav-btn" onclick="location.reload()">🏠 Home</button>
+            <button class="nav-btn" onclick="location.reload()">🏠 もどる</button>
         </div>
     </div>
 
@@ -195,7 +194,7 @@
                 g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
                 osc.connect(g); g.connect(audioCtx.destination);
                 osc.start(); osc.stop(audioCtx.currentTime + duration);
-            } catch(e) { console.log("Audio play blocked"); }
+            } catch(e) {}
         }
 
         function speak(t) {
@@ -272,7 +271,7 @@
             if (flipped.length === 2) {
                 busy = true;
                 setTimeout(checkMatch, 600);
-                setTimeout(() => { busy = false; }, 1500); // Protection lock
+                setTimeout(() => { busy = false; }, 1500); 
             }
         }
 
@@ -288,7 +287,7 @@
                 currentP = (currentP + 1) % numP;
             }
             flipped = []; busy = false; updateScores();
-            if (document.querySelectorAll('.matched').length === 30) endGame("All Jobs Matched!");
+            if (document.querySelectorAll('.matched').length === 30) endGame("Game Clear!");
         }
 
         function updateScores() {
